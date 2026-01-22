@@ -38,7 +38,18 @@ const auth = {
 
             if (response.ok) {
                 const token = response.data.token;
-                const user = response.data.user || { email, _id: response.data.userId };
+                
+                // Try multiple possible user data structures from backend
+                let user = response.data.user || 
+                           response.data.data || 
+                           { 
+                               email, 
+                               _id: response.data.userId || response.data.id || response.data._id 
+                           };
+                
+                // Log for debugging
+                console.log('Login response:', response.data);
+                console.log('Extracted user:', user);
                 
                 utils.saveAuthToken(token);
                 utils.saveCurrentUser(user);
@@ -124,13 +135,18 @@ const auth = {
 
     // Logout
     logout() {
-        if (confirm('Are you sure you want to logout?')) {
-            utils.clearAuthData();
-            utils.hideNavItems();
-            utils.showSection('authSection');
-            auth.showLogin();
-            utils.showAlert('Logged out successfully', 'info');
-        }
+        utils.showConfirmModal(
+            'Confirm Logout',
+            'Are you sure you want to logout?',
+            () => {
+                // User confirmed logout
+                utils.clearAuthData();
+                utils.hideNavItems();
+                utils.showSection('authSection');
+                auth.showLogin();
+                utils.showSuccessModal('Logged Out', 'You have been successfully logged out.');
+            }
+        );
     },
 
     // Check if user is authenticated

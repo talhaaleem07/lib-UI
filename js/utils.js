@@ -19,19 +19,53 @@ const utils = {
 
     // Show alert notification
     showAlert(message, type = 'info') {
-        const alertDiv = document.createElement('div');
-        alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
-        alertDiv.style.zIndex = '9999';
-        alertDiv.style.minWidth = '300px';
-        alertDiv.innerHTML = `
-            ${message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        `;
-        document.body.appendChild(alertDiv);
+        // Use modals instead of toast alerts
+        if (type === 'success') {
+            this.showSuccessModal('Success!', message);
+        } else if (type === 'danger' || type === 'error') {
+            this.showErrorModal('Error', message);
+        } else if (type === 'warning') {
+            this.showErrorModal('Warning', message);
+        } else {
+            this.showSuccessModal('Info', message);
+        }
+    },
+
+    // Show confirmation modal
+    showConfirmModal(title, message, onConfirm) {
+        const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
         
-        setTimeout(() => {
-            alertDiv.remove();
-        }, CONFIG.SETTINGS.TOAST_DURATION);
+        const confirmBtn = document.getElementById('confirmModalAction');
+        
+        // Remove old event listeners by cloning
+        const newConfirmBtn = confirmBtn.cloneNode(true);
+        confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+        
+        // Add new event listener
+        newConfirmBtn.addEventListener('click', () => {
+            modal.hide();
+            if (onConfirm) onConfirm();
+        });
+        
+        modal.show();
+    },
+
+    // Show success modal
+    showSuccessModal(title, message) {
+        const modal = new bootstrap.Modal(document.getElementById('successModal'));
+        document.getElementById('successModalTitle').textContent = title;
+        document.getElementById('successModalMessage').textContent = message;
+        modal.show();
+    },
+
+    // Show error modal
+    showErrorModal(title, message) {
+        const modal = new bootstrap.Modal(document.getElementById('errorModal'));
+        document.getElementById('errorModalTitle').textContent = title;
+        document.getElementById('errorModalMessage').textContent = message;
+        modal.show();
     },
 
     // Generate star rating HTML

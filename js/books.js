@@ -186,29 +186,31 @@ const books = {
 
     // Delete book
     async deleteBook(bookId) {
-        if (!confirm('Are you sure you want to delete this book?')) {
-            return;
-        }
+        utils.showConfirmModal(
+            'Delete Book',
+            'Are you sure you want to delete this book? This will also remove all shares of this book.',
+            async () => {
+                utils.showLoading();
+                try {
+                    const response = await utils.apiRequest(`${CONFIG.ENDPOINTS.BOOKS}/${bookId}`, {
+                        method: 'DELETE'
+                    });
 
-        utils.showLoading();
-        try {
-            const response = await utils.apiRequest(`${CONFIG.ENDPOINTS.BOOKS}/${bookId}`, {
-                method: 'DELETE'
-            });
-
-            if (response.ok) {
-                utils.showAlert('Book deleted successfully!', 'success');
-                await this.loadBooks();
-                app.updateDashboardStats();
-            } else {
-                utils.showAlert(response.data.message || 'Failed to delete book', 'danger');
+                    if (response.ok) {
+                        utils.showSuccessModal('Book Deleted', 'Book and all its shares have been deleted successfully!');
+                        await this.loadBooks();
+                        app.updateDashboardStats();
+                    } else {
+                        utils.showErrorModal('Delete Failed', response.data.message || 'Failed to delete book');
+                    }
+                } catch (error) {
+                    console.error('Delete book error:', error);
+                    utils.showErrorModal('Error', 'An error occurred while deleting the book');
+                } finally {
+                    utils.hideLoading();
+                }
             }
-        } catch (error) {
-            console.error('Delete book error:', error);
-            utils.showAlert('Error deleting book', 'danger');
-        } finally {
-            utils.hideLoading();
-        }
+        );
     },
 
     // Open share modal
@@ -551,29 +553,31 @@ const books = {
 
     // Unshare a book
     async unshareBook(shareId) {
-        if (!confirm('Are you sure you want to unshare this book?')) {
-            return;
-        }
+        utils.showConfirmModal(
+            'Unshare Book',
+            'Are you sure you want to unshare this book? The user will no longer have access to it.',
+            async () => {
+                utils.showLoading();
+                try {
+                    const response = await utils.apiRequest(CONFIG.ENDPOINTS.DELETE_SHARE(shareId), {
+                        method: 'DELETE'
+                    });
 
-        utils.showLoading();
-        try {
-            const response = await utils.apiRequest(CONFIG.ENDPOINTS.DELETE_SHARE(shareId), {
-                method: 'DELETE'
-            });
-
-            if (response.ok) {
-                utils.showAlert('Book unshared successfully!', 'success');
-                await this.loadMySharedBooks();
-                await app.updateDashboardStats();
-            } else {
-                utils.showAlert(response.data.message || 'Failed to unshare book', 'danger');
+                    if (response.ok) {
+                        utils.showSuccessModal('Unshared Successfully', 'Book has been unshared successfully!');
+                        await this.loadMySharedBooks();
+                        await app.updateDashboardStats();
+                    } else {
+                        utils.showErrorModal('Unshare Failed', response.data.message || 'Failed to unshare book');
+                    }
+                } catch (error) {
+                    console.error('Unshare book error:', error);
+                    utils.showErrorModal('Error', 'An error occurred while unsharing the book');
+                } finally {
+                    utils.hideLoading();
+                }
             }
-        } catch (error) {
-            console.error('Unshare book error:', error);
-            utils.showAlert('Error unsharing book', 'danger');
-        } finally {
-            utils.hideLoading();
-        }
+        );
     }
 };
 

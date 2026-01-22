@@ -224,6 +224,7 @@ body {
 .modal-content {
     border-radius: 20px;
     border: none;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
 }
 
 .modal-header {
@@ -238,6 +239,88 @@ body {
 .modal-title {
     color: var(--primary-color);
     font-weight: 600;
+}
+
+/* Confirmation Modal Styles */
+#confirmModal .modal-content {
+    border: 2px solid #fbbf24;
+}
+
+#confirmModal .modal-header {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: white;
+    border: none;
+}
+
+#confirmModal .modal-title {
+    color: white;
+}
+
+#confirmModal .btn-close {
+    filter: brightness(0) invert(1);
+}
+
+/* Success Modal Styles */
+#successModal .modal-content {
+    border: 2px solid #10b981;
+}
+
+#successModal .modal-body {
+    background: linear-gradient(to bottom, #ffffff, #f0fdf4);
+}
+
+/* Error Modal Styles */
+#errorModal .modal-content {
+    border: 2px solid #ef4444;
+}
+
+#errorModal .modal-body {
+    background: linear-gradient(to bottom, #ffffff, #fef2f2);
+}
+
+/* Modal Animations */
+.modal.fade .modal-dialog {
+    transform: scale(0.8);
+    transition: transform 0.3s ease-out;
+}
+
+.modal.show .modal-dialog {
+    transform: scale(1);
+}
+
+/* Modal Icons */
+.modal-body i[class*="bi-"] {
+    animation: modalIconPop 0.5s ease-out;
+}
+
+@keyframes modalIconPop {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Modal Buttons */
+.modal-footer .btn,
+.modal-body .btn {
+    min-width: 100px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.modal-footer .btn:hover,
+.modal-body .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
 }
 
 /* Form Controls */
