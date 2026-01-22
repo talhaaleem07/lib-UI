@@ -1,0 +1,704 @@
+{
+  "info": {
+    "_postman_id": "40e3c882-87c9-4bc1-a6f0-14cd208e0dad",
+    "name": "book-library",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "40628502"
+  },
+  "item": [
+    {
+      "name": "AUTH",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"username\":\"Talha Aleem11\",\r\n    \"email\":\"talhaaleem11@gmail.com\",\r\n    \"password\":\"Talha123@\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "localhost:3000/register",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Parse response JSON",
+                  "const response = pm.response.json();",
+                  "",
+                  "// Set token as environment variable",
+                  "pm.environment.set(\"authToken\", response.token);",
+                  "",
+                  "// Optional: log for confirmation",
+                  "console.log(\"Auth Token set:\", response.token);",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\":\"{{email}}\",\r\n    \"password\":\"{{password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "localhost:3000/login",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "BOOK",
+      "item": [
+        {
+          "name": "Add Book",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Helpers",
+                  "const randomFromArray = (arr) => arr[Math.floor(Math.random() * arr.length)];",
+                  "const randomNumber = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;",
+                  "const randomString = (length = 5) => Math.random().toString(36).substring(2, 2 + length);",
+                  "",
+                  "// Random data pools",
+                  "const genres = [\"Fantasy\", \"Sci-Fi\", \"Drama\", \"Mystery\", \"Romance\"];",
+                  "const statuses = [\"reading\", \"completed\"];",
+                  "const authors = [\"Rowan\", \"Alex\", \"John\", \"Sara\", \"Emily\"];",
+                  "",
+                  "// Set variables",
+                  "pm.environment.set(\"title\", `Harry-${randomString(6)}`);",
+                  "pm.environment.set(\"author\", randomFromArray(authors));",
+                  "pm.environment.set(\"genre\", randomFromArray(genres));",
+                  "pm.environment.set(\"publishedYear\", randomNumber(1990, 2025));",
+                  "pm.environment.set(\"rating\", randomNumber(1, 5));",
+                  "pm.environment.set(\"review\", `Review-${randomString(8)}`);",
+                  "pm.environment.set(\"status\", randomFromArray(statuses));",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "user-id",
+                "value": "6960d023add1e473f987cba4",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"title\": \"{{title}}\",\r\n  \"author\": \"{{author}}\",\r\n  \"genre\": \"{{genre}}\",\r\n  \"publishedYear\": \"{{publishedYear}}\",\r\n  \"rating\": \"{{rating}}\",\r\n  \"review\": \"{{review}}\",\r\n  \"status\": \"{{status}}\"\r\n}\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "localhost:3000/books",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "user-id",
+                "value": "6960d023add1e473f987cba4",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"title\":\"Harry Potter and the Philosopher's Stone\",\r\n    \"author\":\"J. K. Rowling\",\r\n    \"genre\":\"Fantasy\",\r\n    \"publishedYear\":\"1997\",\r\n    \"rating\":\"4.9\",\r\n    \"review\":\"a magical, immersive introduction to a beloved world, praised for its accessible storytelling, engaging mystery, and creation of relatable characters who find belonging at Hogwarts\",\r\n    \"status\":\"reading\"\r\n}"
+            },
+            "url": {
+              "raw": "localhost:3000/books",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get By Id",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "user-id",
+                "value": "6960d023add1e473f987cba4",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "localhost:3000/books/69707df730f35b2972d81025",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "books",
+                "69707df730f35b2972d81025"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Book",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "user-id",
+                "value": "6960d023add1e473f987cba4",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"author\":\"F. Scott Fitzgerald\",\r\n    \"publishedYear\":\"1925\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "localhost:3000/books/6963682b8700a3750ac3b73b",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "books",
+                "6963682b8700a3750ac3b73b"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Book",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "user-id",
+                "value": "6960d023add1e473f987cba4",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "localhost:3000/search?title=The Great Gatsby",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "title",
+                  "value": "The Great Gatsby"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Book",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "user-id",
+                "value": "6960d023add1e473f987cba4",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"title\":\"Harry Potter and the Philosopher's Stone\",\r\n    \"author\":\"J. K. Rowling\",\r\n    \"genre\":\"Fantasy\",\r\n    \"publishedYear\":\"1997\",\r\n    \"rating\":\"4.9\",\r\n    \"review\":\"a magical, immersive introduction to a beloved world, praised for its accessible storytelling, engaging mystery, and creation of relatable characters who find belonging at Hogwarts\",\r\n    \"status\":\"reading\"\r\n}"
+            },
+            "url": {
+              "raw": "localhost:3000/books/696379065bceb53aff3df1f2",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "books",
+                "696379065bceb53aff3df1f2"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "USER",
+      "item": [
+        {
+          "name": "Upload Image",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "",
+                "value": "",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": "/C:/Users/Talha/Downloads/profile.jpg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "localhost:3000/image",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "image"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\":\"zainaleem07@gmail.com\",\r\n    \"password\":\"zain123@\"\r\n}"
+            },
+            "url": {
+              "raw": "localhost:3000/delete",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "delete"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Image",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": "/C:/Users/Talha/Downloads/profile.jpg"
+                }
+              ]
+            },
+            "url": {
+              "raw": "localhost:3000/image",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "image"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "localhost:3000/users",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Share",
+      "item": [
+        {
+          "name": "Share Book",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"bookId\":\"697070a9d892d4f135886d1d\",\r\n    \"userId\":\"696f2f53df4a7d7fbaada97c\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "localhost:3000/share",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "share"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Shared By User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "localhost:3000/users/696f2f3bdf4a7d7fbaada97a/shared-books",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "users",
+                "696f2f3bdf4a7d7fbaada97a",
+                "shared-books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Recieved To User",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "localhost:3000/users/696f2f53df4a7d7fbaada97c/received-books",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "users",
+                "696f2f53df4a7d7fbaada97c",
+                "received-books"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Share Book",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "localhost:3000/share/697070e2d892d4f135886d23",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "share",
+                "697070e2d892d4f135886d23"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2OTZmMmYzYmRmNGE3ZDdmYmFhZGE5N2EiLCJpYXQiOjE3Njg5MDUxODksImV4cCI6MTc2OTUwOTk4OX0.7sqd928J1Hy8Ol78lW3el4FM57pn1MGqdcV0DQbrzFE",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Library Manager</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-book-fill text-primary"></i> Book Library
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item d-none" id="navDashboard">
+                        <a class="nav-link" href="#" onclick="app.showDashboard()">Dashboard</a>
+                    </li>
+                    <li class="nav-item d-none" id="navBooks">
+                        <a class="nav-link" href="#" onclick="app.showBooks()">My Books</a>
+                    </li>
+                    <li class="nav-item d-none" id="navShared">
+                        <a class="nav-link" href="#" onclick="app.showReceivedBooks()">Received Books</a>
+                    </li>
+                    <li class="nav-item d-none" id="navMyShared">
+                        <a class="nav-link" href="#" onclick="app.showMySharedBooks()">My Shared Books</a>
+                    </li>
+                    <li class="nav-item d-none" id="navProfile">
+                        <a class="nav-link" href="#">
+                            <img src="https://via.placeholder.com/40" class="profile-avatar" id="userAvatar" alt="Profile">
+                            <span id="userName" class="ms-2"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item d-none" id="navLogout">
+                        <a class="nav-link btn btn-outline-danger btn-sm ms-2" href="#" onclick="auth.logout()">Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container main-container">
+        <!-- Auth Section -->
+        <div id="authSection">
+            <div class="auth-card">
+                <h2 class="text-center mb-4" id="authTitle">Welcome Back</h2>
+                
+                <!-- Login Form -->
+                <div id="loginForm">
+                    <form onsubmit="auth.handleLogin(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="loginEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="loginPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
+                        <p class="text-center">Don't have an account? <a href="#" onclick="auth.showRegister()">Register</a></p>
+                    </form>
+                </div>
+
+                <!-- Register Form -->
+                <div id="registerForm" class="d-none">
+                    <form onsubmit="auth.handleRegister(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" id="registerUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="registerEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="registerPassword" required minlength="6">
+                            <div class="form-text">Password must be at least 6 characters</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mb-3">Register</button>
+                        <p class="text-center">Already have an account? <a href="#" onclick="auth.showLogin()">Login</a></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboardSection" class="d-none">
+            <h2 class="text-white mb-4">Dashboard</h2>
+            <div class="row mb-4">
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="stat-card" onclick="app.showBooks()">
+                        <i class="bi bi-book stat-icon"></i>
+                        <h3 id="totalBooks">0</h3>
+                        <p class="mb-0 text-muted">Total Books</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="stat-card" onclick="app.showBooks()">
+                        <i class="bi bi-book-half stat-icon"></i>
+                        <h3 id="readingBooks">0</h3>
+                        <p class="mb-0 text-muted">Reading</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="stat-card" onclick="app.showBooks()">
+                        <i class="bi bi-check-circle stat-icon"></i>
+                        <h3 id="completedBooks">0</h3>
+                        <p class="mb-0 text-muted">Completed</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="stat-card" onclick="app.showMySharedBooks()">
+                        <i class="bi bi-share stat-icon"></i>
+                        <h3 id="sharedBooksCount">0</h3>
+                        <p class="mb-0 text-muted">Shared by Me</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="stat-card" onclick="app.showReceivedBooks()">
+                        <i class="bi bi-inbox stat-icon"></i>
+                        <h3 id="receivedBooksCount">0</h3>
+                        <p class="mb-0 text-muted">Received</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Books Section -->
+        <div id="booksSection" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+                <h2 class="text-white mb-0">My Books</h2>
+                <button class="btn btn-primary mt-2 mt-md-0" data-bs-toggle="modal" data-bs-target="#addBookModal">
+                    <i class="bi bi-plus-circle"></i> Add Book
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="search-bar mb-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-0"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control border-0" id="searchInput" placeholder="Search books by title or author..." onkeyup="books.searchBooks()">
+                </div>
+            </div>
+
+            <div id="booksGrid" class="row g-4"></div>
+        </div>
+
+        <!-- Received Books Section -->
+        <div id="receivedSection" class="d-none">
+            <h2 class="text-white mb-4">
+                <i class="bi bi-inbox"></i> Books Shared With Me
+            </h2>
+            <div id="receivedGrid" class="row g-4"></div>
+        </div>
+
+        <!-- My Shared Books Section -->
+        <div id="mySharedSection" class="d-none">
+            <h2 class="text-white mb-4">
+                <i class="bi bi-share"></i> Books I've Shared
+            </h2>
+            <p class="text-white mb-4">These are the books you've shared with other users</p>
+            <div id="mySharedGrid" class="row g-4"></div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Book Modal -->
+    <div class="modal fade" id="addBookModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bookModalTitle">Add New Book</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="bookForm" onsubmit="books.handleBookSubmit(event)">
+                        <input type="hidden" id="bookId">
+                        <div class="mb-3">
+                            <label class="form-label">Title</label>
+                            <input type="text" class="form-control" id="bookTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Author</label>
+                            <input type="text" class="form-control" id="bookAuthor" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Genre</label>
+                                <select class="form-select" id="bookGenre" required>
+                                    <option value="">Select Genre</option>
+                                    <option value="Fantasy">Fantasy</option>
+                                    <option value="Sci-Fi">Sci-Fi</option>
+                                    <option value="Drama">Drama</option>
+                                    <option value="Mystery">Mystery</option>
+                                    <option value="Romance">Romance</option>
+                                    <option value="Thriller">Thriller</option>
+                                    <option value="Fiction">Fiction</option>
+                                    <option value="Non-Fiction">Non-Fiction</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Published Year</label>
+                                <input type="number" class="form-control" id="bookYear" min="1000" max="2025" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Rating (1-5)</label>
+                                <input type="number" class="form-control" id="bookRating" min="1" max="5" step="0.1" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Status</label>
+                                <select class="form-select" id="bookStatus" required>
+                                    <option value="reading">Reading</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Review</label>
+                            <textarea class="form-control" id="bookReview" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Save Book</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Book Modal -->
+    <div class="modal fade" id="shareBookModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Share Book</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="shareForm" onsubmit="books.handleShareBook(event)">
+                        <input type="hidden" id="shareBookId">
+                        <div class="mb-3">
+                            <label class="form-label">Select User</label>
+                            <select class="form-select" id="shareUserId" required>
+                                <option value="">Choose a user...</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Share Book</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/books.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
