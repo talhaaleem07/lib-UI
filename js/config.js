@@ -2,37 +2,39 @@
 
 const CONFIG = {
     API_URL: 'http://localhost:3000',
-    
+
     // Storage keys
     STORAGE_KEYS: {
         AUTH_TOKEN: 'authToken',
         CURRENT_USER: 'currentUser'
     },
-    
+
     // API Endpoints
     ENDPOINTS: {
         // Auth
         REGISTER: '/register',
         LOGIN: '/login',
         DELETE_USER: '/delete',
-        
+
         // Books
         BOOKS: '/books',
         SEARCH: '/search',
-        
+
         // Users
         USERS: '/users',
-        
+        USERS_ME: '/users/me',
+
         // Avatar
+        // UPLOAD_AVATAR: '/image',
         AVATAR: '/image',
-        
+
         // Share
         SHARE: '/share',
         SHARED_BOOKS: (userId) => `/users/${userId}/shared-books`,
         RECEIVED_BOOKS: (userId) => `/users/${userId}/received-books`,
         DELETE_SHARE: (shareId) => `/share/${shareId}`
     },
-    
+
     // App Settings
     SETTINGS: {
         TOAST_DURATION: 3000,

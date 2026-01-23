@@ -3,6 +3,7 @@
 const books = {
     allBooks: [],
     allUsers: [],
+    currentStatusFilter: 'all',
 
     // Load all books
     async loadBooks() {
@@ -13,11 +14,23 @@ const books = {
             });
 
             if (response.ok) {
-                // Handle both direct array and nested object response
-                this.allBooks = Array.isArray(response.data) 
-                    ? response.data 
+                // // Handle both direct array and nested object response
+                // this.allBooks = Array.isArray(response.data)
+                //     ? response.data
+                //     : (response.data.books || []);
+                // //this.displayBooks(this.allBooks);
+                // this.applySearchAndFilter();
+
+                this.allBooks = Array.isArray(response.data)
+                    ? response.data
                     : (response.data.books || []);
-                this.displayBooks(this.allBooks);
+
+                // NEW LINE – mark shared books
+                await this.markSharedBooks();
+
+                this.applySearchAndFilter();
+
+
             } else {
                 utils.showAlert('Failed to load books', 'warning');
                 this.allBooks = [];
@@ -33,74 +46,167 @@ const books = {
         }
     },
 
+    // Mark which books are shared
+    async markSharedBooks() {
+        const currentUser = utils.getCurrentUser();
+        if (!currentUser || !currentUser._id) return;
+
+        try {
+            const sharedResponse = await utils.apiRequest(
+                CONFIG.ENDPOINTS.SHARED_BOOKS(currentUser._id),
+                { method: 'GET' }
+            );
+
+            if (sharedResponse.ok) {
+                const sharedData = Array.isArray(sharedResponse.data)
+                    ? sharedResponse.data
+                    : (sharedResponse.data.sharedBooks || []);
+
+                this.allBooks.forEach(book => {
+                    const isShared = sharedData.some(share => {
+                        const sharedBookId =
+                            share.book?._id ||
+                            share.bookId?._id ||
+                            share.bookId;
+
+                        return sharedBookId === book._id;
+                    });
+
+                    book.isShared = isShared;
+                });
+            }
+
+        } catch (error) {
+            console.error('Error marking shared books:', error);
+        }
+    },
+
+
     // Display books in grid
     displayBooks(booksArray) {
         const grid = document.getElementById('booksGrid');
-        
+
         if (!booksArray || booksArray.length === 0) {
             grid.innerHTML = `
-                <div class="col-12 empty-state">
-                    <i class="bi bi-book"></i>
-                    <h3>No books yet</h3>
-                    <p>Start building your library by adding your first book!</p>
-                </div>
-            `;
+            <div class="col-12 empty-state">
+                <i class="bi bi-book"></i>
+                <h3>No books yet</h3>
+                <p>Start building your library by adding your first book!</p>
+            </div>
+        `;
             return;
         }
 
         grid.innerHTML = booksArray.map(book => `
-            <div class="col-md-6 col-lg-4 col-xl-3">
-                <div class="book-card">
-                    <div class="book-card-header">
-                        <h5 class="mb-2">${utils.escapeHtml(book.title)}</h5>
-                        <p class="mb-1"><small>${utils.escapeHtml(book.author)}</small></p>
-                        <span class="badge badge-status ${book.status === 'completed' ? 'bg-success' : 'bg-warning'}">${book.status}</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="mb-2">
-                            <span class="genre-badge">${utils.escapeHtml(book.genre)}</span>
-                        </div>
-                        <div class="mb-2">
-                            <small class="text-muted">Published: ${book.publishedYear}</small>
-                        </div>
-                        <div class="rating-stars mb-3">
-                            ${utils.generateStars(book.rating)}
-                        </div>
-                        ${book.review ? `<p class="small text-muted">${utils.escapeHtml(utils.truncateText(book.review, 80))}</p>` : ''}
-                        <div class="d-flex gap-2 mt-3">
-                            <button class="btn btn-sm btn-outline-primary flex-fill" onclick="books.editBook('${book._id}')" title="Edit">
-                                <i class="bi bi-pencil"></i>
-                            </button>
-                            <button class="btn btn-sm btn-outline-info flex-fill" onclick="books.openShareModal('${book._id}')" title="Share">
-                                <i class="bi bi-share"></i>
-                            </button>
-                            <button class="btn btn-sm btn-outline-danger flex-fill" onclick="books.deleteBook('${book._id}')" title="Delete">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
+        <div class="col-md-6 col-lg-4 col-xl-3">
+            <div class="book-card ${book.isShared ? 'border border-info' : ''}">
+                <div class="book-card-header">
+                    <h5 class="mb-2">${utils.escapeHtml(book.title)}</h5>
+                    <p class="mb-1"><small>${utils.escapeHtml(book.author)}</small></p>
+                    
+                    <div class="d-flex gap-2 align-items-center flex-wrap">
+                        <span class="badge ${book.status === 'completed' ? 'bg-success' : 'bg-warning'}">
+                            ${book.status}
+                        </span>
+
+                        ${book.isShared
+                ? '<span class="badge bg-info"><i class="bi bi-people-fill"></i> Shared</span>'
+                : ''
+            }
                     </div>
                 </div>
+
+                <div class="card-body">
+                    <div class="mb-2">
+                        <span class="genre-badge">${utils.escapeHtml(book.genre)}</span>
+                    </div>
+
+                    <div class="mb-2">
+                        <small class="text-muted">Published: ${book.publishedYear}</small>
+                    </div>
+
+                    <div class="rating-stars mb-3">
+                        ${utils.generateStars(book.rating)}
+                    </div>
+
+                    ${book.review
+                ? `<p class="small text-muted">${utils.escapeHtml(utils.truncateText(book.review, 80))}</p>`
+                : ''
+            }
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn btn-sm btn-outline-primary flex-fill"
+                            onclick="books.editBook('${book._id}')">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+
+                        <button class="btn btn-sm btn-outline-info flex-fill"
+                            onclick="books.openShareModal('${book._id}')">
+                            <i class="bi bi-share"></i>
+                        </button>
+
+                        <button class="btn btn-sm btn-outline-danger flex-fill"
+    onclick="books.deleteBook('${book._id}')">
+    <i class="bi bi-trash"></i>
+</button>
+
+                    </div>
+
+                    ${book.isShared
+                ? '<small class="text-info d-block mt-2"><i class="bi bi-info-circle"></i> Unshare before deleting</small>'
+                : ''
+            }
+                </div>
             </div>
-        `).join('');
+        </div>
+    `).join('');
     },
+
 
     // Search books
+
     searchBooks() {
-        const query = document.getElementById('searchInput').value.toLowerCase().trim();
-        
-        if (!query) {
-            this.displayBooks(this.allBooks);
-            return;
+        this.applySearchAndFilter();
+    },
+
+    applyStatusFilter(status, btn) {
+        this.currentStatusFilter = status;
+
+        // button active UI
+        document
+            .querySelectorAll('#booksSection .btn')
+            .forEach(b => b.classList.remove('active'));
+
+        btn.classList.add('active');
+
+        this.applySearchAndFilter();
+    },
+
+    applySearchAndFilter() {
+        const query = document.getElementById('searchInput')
+            .value.toLowerCase().trim();
+
+        let filteredBooks = [...this.allBooks];
+
+        // status filter
+        if (this.currentStatusFilter !== 'all') {
+            filteredBooks = filteredBooks.filter(
+                book => book.status === this.currentStatusFilter
+            );
         }
 
-        const filtered = this.allBooks.filter(book => 
-            book.title.toLowerCase().includes(query) ||
-            book.author.toLowerCase().includes(query) ||
-            book.genre.toLowerCase().includes(query)
-        );
-        
-        this.displayBooks(filtered);
+        // search filter
+        if (query) {
+            filteredBooks = filteredBooks.filter(book =>
+                book.title.toLowerCase().includes(query) ||
+                book.author.toLowerCase().includes(query) ||
+                book.genre.toLowerCase().includes(query)
+            );
+        }
+
+        this.displayBooks(filteredBooks);
     },
+
 
     // Handle book form submit
     async handleBookSubmit(event) {
@@ -136,18 +242,18 @@ const books = {
 
             if (response.ok) {
                 utils.showAlert(bookId ? 'Book updated successfully!' : 'Book added successfully!', 'success');
-                
+
                 // Close modal
                 const modalElement = document.getElementById('addBookModal');
                 const modal = bootstrap.Modal.getInstance(modalElement);
                 if (modal) {
                     modal.hide();
                 }
-                
+
                 // Reset form
                 document.getElementById('bookForm').reset();
                 document.getElementById('bookId').value = '';
-                
+
                 // Reload books and dashboard
                 await this.loadBooks();
                 app.updateDashboardStats();
@@ -186,32 +292,60 @@ const books = {
 
     // Delete book
     async deleteBook(bookId) {
+
+        const book = this.allBooks.find(b => b._id === bookId);
+
+        // 🔥 If shared → show modal and stop
+        if (book && book.isShared) {
+            utils.showErrorModal(
+                'Cannot Delete Shared Book',
+                'Please unshare this book from other users before deleting it.'
+            );
+            return;
+        }
+
+        // If NOT shared → proceed normally
         utils.showConfirmModal(
             'Delete Book',
-            'Are you sure you want to delete this book? This will also remove all shares of this book.',
+            'Are you sure you want to delete this book?',
             async () => {
                 utils.showLoading();
                 try {
-                    const response = await utils.apiRequest(`${CONFIG.ENDPOINTS.BOOKS}/${bookId}`, {
-                        method: 'DELETE'
-                    });
+                    const response = await utils.apiRequest(
+                        `${CONFIG.ENDPOINTS.BOOKS}/${bookId}`,
+                        { method: 'DELETE' }
+                    );
 
                     if (response.ok) {
-                        utils.showSuccessModal('Book Deleted', 'Book and all its shares have been deleted successfully!');
+                        utils.showSuccessModal(
+                            'Book Deleted',
+                            'Book deleted successfully!'
+                        );
+
                         await this.loadBooks();
                         app.updateDashboardStats();
+
                     } else {
-                        utils.showErrorModal('Delete Failed', response.data.message || 'Failed to delete book');
+                        utils.showErrorModal(
+                            'Delete Failed',
+                            response.data.message || 'Failed to delete book'
+                        );
                     }
+
                 } catch (error) {
                     console.error('Delete book error:', error);
-                    utils.showErrorModal('Error', 'An error occurred while deleting the book');
+                    utils.showErrorModal(
+                        'Error',
+                        'An error occurred while deleting the book'
+                    );
                 } finally {
                     utils.hideLoading();
                 }
             }
         );
     },
+
+
 
     // Open share modal
     async openShareModal(bookId) {
@@ -225,7 +359,7 @@ const books = {
     async loadAllUsers() {
         try {
             console.log('Loading users...');
-            
+
             const response = await utils.apiRequest(CONFIG.ENDPOINTS.USERS, {
                 method: 'GET'
             });
@@ -234,25 +368,25 @@ const books = {
 
             if (response.ok) {
                 // Extract users array from nested response
-                const usersArray = Array.isArray(response.data) 
-                    ? response.data 
+                const usersArray = Array.isArray(response.data)
+                    ? response.data
                     : (response.data.users || []);
-                    
+
                 this.allUsers = usersArray;
                 const select = document.getElementById('shareUserId');
                 const currentUser = utils.getCurrentUser();
-                
+
                 console.log('Current user:', currentUser);
                 console.log('All users:', this.allUsers);
-                
+
                 select.innerHTML = '<option value="">Choose a user...</option>';
-                
+
                 if (this.allUsers.length === 0) {
                     select.innerHTML += '<option value="" disabled>No other users available</option>';
                     utils.showAlert('No other users found to share with', 'info');
                     return;
                 }
-                
+
                 this.allUsers.forEach(user => {
                     if (user._id !== currentUser._id) {
                         const userName = user.username || user.email || 'Unknown User';
@@ -293,19 +427,19 @@ const books = {
                 // Get the selected user's name for better message
                 const selectedUser = this.allUsers.find(u => u._id === userId);
                 const userName = selectedUser ? (selectedUser.username || selectedUser.email) : 'user';
-                
+
                 utils.showAlert(`Book shared successfully with ${userName}!`, 'success');
-                
+
                 // Close modal
                 const modalElement = document.getElementById('shareBookModal');
                 const modal = bootstrap.Modal.getInstance(modalElement);
                 if (modal) {
                     modal.hide();
                 }
-                
+
                 // Reset form
                 document.getElementById('shareForm').reset();
-                
+
                 // Update shared books count on dashboard
                 await app.updateDashboardStats();
             } else {
@@ -322,9 +456,9 @@ const books = {
     // Load books shared BY current user (to others)
     async loadMySharedBooks() {
         const currentUser = utils.getCurrentUser();
-        
+
         console.log('Loading my shared books for user:', currentUser);
-        
+
         if (!currentUser || !currentUser._id) {
             console.error('No user ID found:', currentUser);
             utils.showAlert('User session not found. Please login again.', 'danger');
@@ -333,12 +467,12 @@ const books = {
             }, 2000);
             return;
         }
-        
+
         utils.showLoading();
         try {
             const endpoint = CONFIG.ENDPOINTS.SHARED_BOOKS(currentUser._id);
             console.log('Fetching my shared books from:', endpoint);
-            
+
             const response = await utils.apiRequest(endpoint, {
                 method: 'GET'
             });
@@ -347,17 +481,17 @@ const books = {
 
             if (response.ok) {
                 // Extract books array from nested response
-                const mySharedBooksArray = Array.isArray(response.data) 
-                    ? response.data 
+                const mySharedBooksArray = Array.isArray(response.data)
+                    ? response.data
                     : (response.data.sharedBooks || response.data.books || []);
-                
+
                 // Load all users if not already loaded to get user names
                 if (this.allUsers.length === 0) {
                     await this.loadAllUsers();
                 }
-                
+
                 console.log('Shared books array:', mySharedBooksArray);
-                    
+
                 this.displayMySharedBooks(mySharedBooksArray);
             } else {
                 console.error('Failed to load my shared books:', response);
@@ -376,25 +510,25 @@ const books = {
     // Load shared books (received)
     async loadReceivedBooks() {
         const currentUser = utils.getCurrentUser();
-        
+
         console.log('Loading received books for user:', currentUser);
-        
+
         if (!currentUser || !currentUser._id) {
             console.error('No user ID found:', currentUser);
             utils.showAlert('User session not found. Please login again.', 'danger');
-            
+
             // Redirect to login
             setTimeout(() => {
                 auth.logout();
             }, 2000);
             return;
         }
-        
+
         utils.showLoading();
         try {
             const endpoint = CONFIG.ENDPOINTS.RECEIVED_BOOKS(currentUser._id);
             console.log('Fetching received books from:', endpoint);
-            
+
             const response = await utils.apiRequest(endpoint, {
                 method: 'GET'
             });
@@ -403,17 +537,17 @@ const books = {
 
             if (response.ok) {
                 // Extract books array from nested response
-                const receivedBooksArray = Array.isArray(response.data) 
-                    ? response.data 
+                const receivedBooksArray = Array.isArray(response.data)
+                    ? response.data
                     : (response.data.receivedBooks || response.data.sharedBooks || []);
-                
+
                 // Load all users if not already loaded to get user names
                 if (this.allUsers.length === 0) {
                     await this.loadAllUsers();
                 }
-                
+
                 console.log('Received books array:', receivedBooksArray);
-                    
+
                 this.displayReceivedBooks(receivedBooksArray);
             } else {
                 console.error('Failed to load received books:', response);
@@ -432,7 +566,7 @@ const books = {
     // Display books I've shared with others
     displayMySharedBooks(sharesArray) {
         const grid = document.getElementById('mySharedGrid');
-        
+
         if (!sharesArray || sharesArray.length === 0) {
             grid.innerHTML = `
                 <div class="col-12 empty-state">
@@ -448,15 +582,15 @@ const books = {
 
         grid.innerHTML = sharesArray.map(item => {
             console.log('Share item:', item);
-            
+
             // Extract book data - handle different response structures
             const book = item.book || item.bookId || item;
-            
+
             // Extract shared user data - YOUR API USES "sharedTo"
             let sharedWith = item.sharedTo || item.userId || item.sharedWith || item.receiverId || {};
             let sharedWithName = 'Unknown User';
             let shareId = item._id || item.id;
-            
+
             // If sharedWith is just an ID string, find the user in allUsers
             if (typeof sharedWith === 'string') {
                 const foundUser = this.allUsers.find(u => u._id === sharedWith);
@@ -469,9 +603,9 @@ const books = {
                 // If it's a user object
                 sharedWithName = sharedWith.username || sharedWith.email || sharedWith.name || 'Unknown User';
             }
-            
+
             console.log('Shared with:', sharedWithName);
-            
+
             return `
                 <div class="col-md-6 col-lg-4 col-xl-3">
                     <div class="book-card">
@@ -508,7 +642,7 @@ const books = {
     // Display received books
     displayReceivedBooks(booksArray) {
         const grid = document.getElementById('receivedGrid');
-        
+
         if (!booksArray || booksArray.length === 0) {
             grid.innerHTML = `
                 <div class="col-12 empty-state">
@@ -524,7 +658,7 @@ const books = {
             const book = item.bookId || item.book || item;
             const sharedBy = item.sharedBy || item.ownerId || {};
             const sharedByName = sharedBy.username || sharedBy.email || 'Someone';
-            
+
             return `
                 <div class="col-md-6 col-lg-4 col-xl-3">
                     <div class="book-card">
@@ -583,3 +717,4 @@ const books = {
 
 // Make books globally accessible
 window.books = books;
+

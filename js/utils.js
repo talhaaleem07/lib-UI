@@ -36,19 +36,19 @@ const utils = {
         const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
         document.getElementById('confirmModalTitle').textContent = title;
         document.getElementById('confirmModalMessage').textContent = message;
-        
+
         const confirmBtn = document.getElementById('confirmModalAction');
-        
+
         // Remove old event listeners by cloning
         const newConfirmBtn = confirmBtn.cloneNode(true);
         confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
-        
+
         // Add new event listener
         newConfirmBtn.addEventListener('click', () => {
             modal.hide();
             if (onConfirm) onConfirm();
         });
-        
+
         modal.show();
     },
 
@@ -73,7 +73,7 @@ const utils = {
         const fullStars = Math.floor(rating);
         const hasHalf = rating % 1 >= 0.5;
         let stars = '';
-        
+
         for (let i = 0; i < fullStars; i++) {
             stars += '<i class="bi bi-star-fill"></i>';
         }
@@ -84,7 +84,7 @@ const utils = {
         for (let i = 0; i < emptyStars; i++) {
             stars += '<i class="bi bi-star"></i>';
         }
-        
+
         return stars + ` <small class="text-muted">(${rating})</small>`;
     },
 
@@ -132,7 +132,7 @@ const utils = {
     async apiRequest(endpoint, options = {}) {
         const token = this.getAuthToken();
         const currentUser = this.getCurrentUser();
-        
+
         const defaultHeaders = {
             'Content-Type': 'application/json',
         };
@@ -155,9 +155,9 @@ const utils = {
 
         try {
             console.log('API Request:', `${CONFIG.API_URL}${endpoint}`, config);
-            
+
             const response = await fetch(`${CONFIG.API_URL}${endpoint}`, config);
-            
+
             let data;
             try {
                 data = await response.json();
@@ -165,9 +165,9 @@ const utils = {
                 console.error('JSON Parse Error:', jsonError);
                 data = { message: 'Invalid response from server' };
             }
-            
+
             console.log('API Response:', response.status, data);
-            
+
             return {
                 ok: response.ok,
                 status: response.status,
@@ -184,7 +184,7 @@ const utils = {
     // Show/Hide sections
     showSection(sectionId) {
         // Hide all sections
-        const sections = ['authSection', 'dashboardSection', 'booksSection', 'receivedSection', 'mySharedSection'];
+        const sections = ['authSection', 'dashboardSection', 'booksSection', 'receivedSection', 'mySharedSection', 'profileSection'];
         sections.forEach(id => {
             const element = document.getElementById(id);
             if (element) {
